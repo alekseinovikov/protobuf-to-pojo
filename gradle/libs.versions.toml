@@ -1,0 +1,16 @@
+[versions]
+protoStuff = "3.1.40"
+junit = "5.10.0"
+assertJ = "3.27.3"
+lombok = "1.18.32"
+
+[libraries]
+juinit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+juinit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertJ = { module = "org.assertj:assertj-core", version.ref = "assertJ" }
+
+protostuff-parser = { module = "io.protostuff:protostuff-parser", version.ref = "protoStuff" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+
+[bundles]

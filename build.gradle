@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+}
+
+group = 'me.alekseinovikov'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation libs.protostuff.parser
+
+    // Lombok
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
+
+    testImplementation platform(libs.juinit.bom)
+    testImplementation libs.juinit.jupiter
+    testImplementation libs.assertJ
+    testRuntimeOnly libs.junit.launcher
+}
+
+test {
+    useJUnitPlatform()
+}
