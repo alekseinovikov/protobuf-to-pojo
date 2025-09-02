@@ -1,5 +1,10 @@
-package me.alekseinovikov.parser;
+package me.alekseinovikov.tests;
 
+import me.alekseinovikov.generator.JavaCodeGenerator;
+import me.alekseinovikov.generator.JavaCodeGeneratorFactory;
+import me.alekseinovikov.parser.ProtoParser;
+import me.alekseinovikov.parser.ProtoParserFactory;
+import me.alekseinovikov.tests.compiler.EmbeddedJavaCompiler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -11,10 +16,13 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 class ProtoParserTest {
 
     private final ProtoParser parser = ProtoParserFactory.simple();
+    private final JavaCodeGenerator codeGenerator = JavaCodeGeneratorFactory.simple();
+    private final EmbeddedJavaCompiler compiler = new EmbeddedJavaCompiler();
 
     @Test
     @DisplayName("Simple proto test")
@@ -85,6 +93,21 @@ class ProtoParserTest {
         assertThat(optionsMap).hasSize(2)
                 .containsEntry("REGULAR", 0)
                 .containsEntry("DISCOUNT", 1);
+    }
+
+    @Test
+    @DisplayName("Simple proto test with code generation and checking using Java Compiler")
+    void testWithCodeGeneration() {
+        final Collection<ProtoParser.Field.ProtoFieldClass> classes = parser.parse(loadProtoFiles());
+        final Collection<JavaCodeGenerator.JavaClassCode> generatedCode = codeGenerator.generate(classes);
+
+        try {
+            final var loadedClasses = compiler.compile(generatedCode);
+            assertThat(loadedClasses).isNotNull();
+            assertThat(loadedClasses).hasSize(generatedCode.size());
+        } catch (EmbeddedJavaCompiler.EmbeddedCompilationException e) {
+            fail("Failed to compile generated code: " + e.getMessage());
+        }
     }
 
     private ProtoParser.Field.ProtoFieldClass findClassByName(Collection<ProtoParser.Field.ProtoFieldClass> classes, String name) {
